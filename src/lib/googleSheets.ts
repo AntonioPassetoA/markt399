@@ -58,6 +58,10 @@ function getSheetConfig() {
   return { spreadsheetId, tabName };
 }
 
+// Segurança: os dados vêm de um formulário público, então são gravados com
+// valueInputOption "RAW" (texto literal). Com "USER_ENTERED", um valor como
+// =IMPORTXML(...) ou =HYPERLINK(...) seria executado como fórmula na planilha.
+
 // Adiciona uma nova linha na planilha com os dados do cliente.
 // Colunas (A..I): CLIENTE, AREA_DE_ATUACAO, INFORMACOES (sobre o negócio),
 // IMPULSIONAMENTO, SERVICO, EMAIL, WHATSAPP, CNPJ, ENDERECO.
@@ -83,7 +87,7 @@ export async function appendClientToSheet(
   const response = await sheets.spreadsheets.values.append({
     spreadsheetId,
     range: `${tabName}!A:I`,
-    valueInputOption: "USER_ENTERED",
+    valueInputOption: "RAW",
     insertDataOption: "INSERT_ROWS",
     requestBody: { values: [row] },
   });
@@ -129,7 +133,7 @@ export async function updateGoogleSheetRow(
   await sheets.spreadsheets.values.update({
     spreadsheetId,
     range: `${tabName}!A${rowNumber}:I${rowNumber}`,
-    valueInputOption: "USER_ENTERED",
+    valueInputOption: "RAW",
     requestBody: { values: [row] },
   });
 }

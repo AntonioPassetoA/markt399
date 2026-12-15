@@ -120,15 +120,19 @@ Acesse [http://localhost:3000](http://localhost:3000).
 
 ## 6. Criar um usuário admin
 
-Há duas formas (basta uma):
+Por segurança, o cadastro público **nunca** cria admins (ele não confirma que a
+pessoa é dona do e-mail) e recusa e-mails que estão em `ADMIN_EMAILS`.
 
-- **Via variável de ambiente:** adicione o e-mail em `ADMIN_EMAILS`
-  (separados por vírgula). Ao se cadastrar com esse e-mail, o usuário já vira admin.
-- **Via banco:** no SQL Editor do Supabase, rode:
+1. Cadastre a conta normalmente pelo site.
+2. Promova-a a admin de uma destas formas (basta uma):
+   - **Via banco (recomendado):** no SQL Editor do Supabase, rode:
 
-  ```sql
-  update public.profiles set role = 'admin' where email = 'admin@email.com';
-  ```
+     ```sql
+     update public.profiles set role = 'admin' where email = 'admin@email.com';
+     ```
+
+   - **Via variável de ambiente:** *depois* de a conta existir, adicione o e-mail
+     em `ADMIN_EMAILS` (separados por vírgula) e reinicie a aplicação.
 
 Faça login com esse usuário e acesse **/admin**.
 

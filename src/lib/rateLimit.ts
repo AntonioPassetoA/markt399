@@ -61,9 +61,19 @@ export function rateLimit(
 
 /**
  * Extrai o IP do cliente a partir dos headers (atrás do Nginx/proxy).
+ *
+ * Segurança: o primeiro valor de X-Forwarded-For é enviado pelo próprio
+ * cliente e pode ser forjado para burlar o rate limit. Por isso usamos
+ * primeiro o X-Real-IP (definido pelo Nginx como $remote_addr) e, na falta
+ * dele, o ÚLTIMO valor do X-Forwarded-For, que é o adicionado pelo proxy.
  */
 export function getClientIp(request: Request): string {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
   const xff = request.headers.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0].trim();
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
+  if (xff) {
+    const parts = xff.split(",").map((p) => p.trim()).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+  }
+  return "unknown";
 }

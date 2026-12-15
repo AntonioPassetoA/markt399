@@ -43,12 +43,21 @@ export async function POST(request: Request) {
   const { name, email, whatsapp, password } = parsed.data;
   const admin = createAdminClient();
 
-  // Define role admin automaticamente se o e-mail estiver em ADMIN_EMAILS.
+  // Segurança: o cadastro é público e cria a conta já confirmada, sem provar
+  // que a pessoa é dona do e-mail. Por isso ele NUNCA concede admin: quem
+  // registrasse primeiro um e-mail de ADMIN_EMAILS viraria administrador.
+  // Contas de admin devem ser criadas pelo painel do Supabase (ver README).
   const adminEmails = (process.env.ADMIN_EMAILS || "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  const role = adminEmails.includes(email.toLowerCase()) ? "admin" : "user";
+  if (adminEmails.includes(email.toLowerCase())) {
+    return NextResponse.json(
+      { error: "Não foi possível criar a conta." },
+      { status: 400 }
+    );
+  }
+  const role = "user";
 
   const { data: created, error: createError } =
     await admin.auth.admin.createUser({
